@@ -28,13 +28,25 @@ const (
 	webhookBodyLimit = 64 << 10
 )
 
-// newHTTPClient returns the client shared by all webhook runs. It has its own
-// transport so the SSRF guard (SCRUM-8) can replace the dialer. Redirects are
-// followed (up to 10, Go's default).
-func newHTTPClient(timeout time.Duration) *http.Client {
+// newHTTPClient returns the client shared by all webhook runs. Unless
+// allowPrivate is set, its dialer refuses internal addresses (see ssrf.go).
+// Redirects are followed (up to 10, Go's default); each hop is checked.
+func newHTTPClient(timeout time.Duration, allowPrivate bool) *http.Client {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	// Through a proxy the guard would check the proxy's address, not the
+	// target's, so proxy env vars (HTTP_PROXY, ...) are ignored.
+	transport.Proxy = nil
+	if !allowPrivate {
+		dialer := &net.Dialer{
+			Timeout:   30 * time.Second, // same as http.DefaultTransport
+			KeepAlive: 30 * time.Second,
+			Control:   guardControl,
+		}
+		transport.DialContext = dialer.DialContext
+	}
 	return &http.Client{
 		Timeout:   timeout, // whole request: connect, send, response headers and body
-		Transport: http.DefaultTransport.(*http.Transport).Clone(),
+		Transport: transport,
 	}
 }
 
@@ -91,6 +103,10 @@ func (s *Scheduler) sendWebhook(ctx context.Context, t *task.Webhook) (int, erro
 
 // describeError turns a client error into a short log message.
 func (s *Scheduler) describeError(err error) string {
+	var blocked *blockedAddressError
+	if errors.As(err, &blocked) {
+		return blocked.Error()
+	}
 	var netErr net.Error
 	if errors.As(err, &netErr) && netErr.Timeout() {
 		return fmt.Sprintf("timeout after %s", s.httpClient.Timeout)

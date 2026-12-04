@@ -3,6 +3,31 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-03 (SCRUM-8)
+
+> **Status: verified with temporary tests (deleted): address table, local servers with the guard on
+> and off, a redirect from an allowed server to loopback, `127.0.0.1.nip.io`, and proxy env vars
+> ignored. Not yet run against the app.**
+
+### Added
+
+- **SSRF guard for webhooks** (SCRUM-8, `internal/scheduler/ssrf.go`). Webhook requests may only
+  connect to public addresses. Refused: loopback, private (incl. `fc00::/7`), link-local (incl. cloud
+  metadata `169.254.169.254`), unspecified, multicast, and reserved ranges (`0.0.0.0/8`,
+  `100.64.0.0/10` incl. Alibaba Cloud metadata, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4`).
+  - Checked at connect time on the resolved IP (`net.Dialer.Control`), so DNS names pointing inside,
+    DNS rebinding, IPv4-mapped IPv6 and redirects are covered. URLs are not checked at create time.
+  - A refused connection is a failed run: `blocked: 127.0.0.1 is a loopback address (set
+    WEBHOOK_ALLOW_PRIVATE=true to allow)`.
+  - `WEBHOOK_ALLOW_PRIVATE` (default `false`) turns the guard off; the app logs a warning at startup.
+- Seed jobs `internal/platform/postgres/seeds/ssrf_jobs.json` that the guard blocks, plus a public
+  control job. Documented in `docs/webhooks.md`.
+
+### Changed
+
+- The webhook client ignores proxy env vars (`HTTP_PROXY`, `HTTPS_PROXY`); through a proxy, the guard
+  would check the proxy's address instead of the target's.
+
 ## 2026-12-03
 
 > **Status: verified with temporary tests (deleted) against local `httptest` servers; seed endpoints

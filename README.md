@@ -23,7 +23,7 @@ make run                # app on http://localhost:8080, API docs at /swagger
 | [Setup](docs/setup.md) | Configuration, local Postgres, migrations, running, building, Swagger, debug build |
 | [Schedules](docs/schedules.md) | Cron syntax, time zones, daylight saving time |
 | [Worker pool](docs/worker-pool.md) | How due jobs are queued and executed, `WORKERS`, logs |
-| [Webhooks](docs/webhooks.md) | The request a webhook job sends, timeout, outcomes, trying it with the seed jobs |
+| [Webhooks](docs/webhooks.md) | The request a webhook job sends, timeout, blocked addresses, outcomes, seed jobs |
 | [CHANGELOG](CHANGELOG.md) | Every change and rename |
 
 ## Project structure
