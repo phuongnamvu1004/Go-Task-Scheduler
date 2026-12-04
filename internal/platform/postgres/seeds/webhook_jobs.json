@@ -1,45 +1,58 @@
 [
   {
-    "name": "Status page health check",
-    "schedule": "*/5 * * * *",
+    "name": "httpbin GET health check",
+    "schedule": "* * * * *",
     "timezone": "UTC",
     "task": {
-      "url": "https://status.example.com/health",
+      "url": "https://httpbin.org/get",
       "method": "GET"
     }
   },
   {
-    "name": "Daily sales report",
-    "schedule": "0 8 * * *",
+    "name": "httpbin POST JSON with auth header",
+    "schedule": "*/2 * * * *",
     "timezone": "Europe/Berlin",
     "task": {
-      "url": "https://reports.example.com/api/v1/reports/sales",
+      "url": "https://httpbin.org/post",
       "method": "POST",
       "headers": {
-        "Authorization": "Bearer seed-token-reports",
+        "Authorization": "Bearer test-token",
         "Content-Type": "application/json"
       },
       "body": "{\"period\":\"daily\",\"format\":\"pdf\"}"
     }
   },
   {
-    "name": "Hourly product cache warm-up",
-    "schedule": "0 * * * *",
+    "name": "httpbin PUT inventory sync",
+    "schedule": "*/5 * * * *",
     "timezone": "UTC",
     "task": {
-      "url": "https://shop.example.com/api/products?warm=true",
+      "url": "https://httpbin.org/put",
+      "method": "PUT",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"warehouse\":\"A\",\"items\":42}"
+    }
+  },
+  {
+    "name": "Postman Echo GET with query and header",
+    "schedule": "*/2 * * * *",
+    "timezone": "America/New_York",
+    "task": {
+      "url": "https://postman-echo.com/get?source=go-task-scheduler",
       "method": "GET",
       "headers": {
-        "X-Cache-Warm": "true"
+        "X-Request-Source": "go-task-scheduler"
       }
     }
   },
   {
-    "name": "Weekday standup reminder",
-    "schedule": "45 8 * * 1-5",
+    "name": "Postman Echo POST chat message",
+    "schedule": "*/5 * * * *",
     "timezone": "America/New_York",
     "task": {
-      "url": "https://chat.example.com/hooks/team-standup",
+      "url": "https://postman-echo.com/post",
       "method": "POST",
       "headers": {
         "Content-Type": "application/json"
@@ -48,81 +61,87 @@
     }
   },
   {
-    "name": "Weekly expired session cleanup",
-    "schedule": "0 3 * * 0",
-    "timezone": "UTC",
-    "task": {
-      "url": "https://api.example.com/v1/sessions/expired",
-      "method": "DELETE",
-      "headers": {
-        "Authorization": "Bearer seed-token-admin"
-      }
-    }
-  },
-  {
-    "name": "Warehouse inventory sync",
-    "schedule": "*/15 * * * *",
-    "timezone": "UTC",
-    "task": {
-      "url": "https://inventory.example.com/api/sync",
-      "method": "PUT",
-      "headers": {
-        "Content-Type": "application/json",
-        "X-Api-Key": "seed-key-inventory"
-      },
-      "body": "{\"source\":\"warehouse-a\",\"full\":false}"
-    }
-  },
-  {
-    "name": "Monthly invoice generation",
-    "schedule": "0 0 1 * *",
-    "timezone": "America/Los_Angeles",
-    "task": {
-      "url": "https://billing.example.com/api/invoices/generate",
-      "method": "POST",
-      "headers": {
-        "Authorization": "Bearer seed-token-billing",
-        "Content-Type": "application/json"
-      },
-      "body": "{\"cycle\":\"monthly\"}"
-    }
-  },
-  {
-    "name": "API token rotation",
-    "schedule": "0 */6 * * *",
-    "timezone": "UTC",
-    "task": {
-      "url": "https://auth.example.com/api/tokens/rotate",
-      "method": "PATCH",
-      "headers": {
-        "Authorization": "Bearer seed-token-auth"
-      }
-    }
-  },
-  {
-    "name": "Nightly database backup",
-    "schedule": "30 2 * * *",
+    "name": "JSONPlaceholder create post (201)",
+    "schedule": "*/5 * * * *",
     "timezone": "Asia/Ho_Chi_Minh",
     "task": {
-      "url": "https://backup.example.com/api/jobs/trigger",
+      "url": "https://jsonplaceholder.typicode.com/posts",
       "method": "POST",
       "headers": {
         "Content-Type": "application/json"
       },
-      "body": "{\"target\":\"postgres\",\"retention_days\":7}"
+      "body": "{\"title\":\"Scheduled post\",\"body\":\"Created by Go Task Scheduler\",\"userId\":1}"
     }
   },
   {
-    "name": "Metrics heartbeat",
-    "schedule": "* * * * *",
+    "name": "JSONPlaceholder PATCH post title",
+    "schedule": "*/5 * * * *",
     "timezone": "UTC",
     "task": {
-      "url": "https://metrics.example.com/api/v1/push",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "method": "PATCH",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"title\":\"Updated by Go Task Scheduler\"}"
+    }
+  },
+  {
+    "name": "JSONPlaceholder DELETE post",
+    "schedule": "*/10 * * * *",
+    "timezone": "America/Los_Angeles",
+    "task": {
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "method": "DELETE"
+    }
+  },
+  {
+    "name": "httpbin redirect chain (followed, 200)",
+    "schedule": "*/5 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://httpbin.org/redirect/3",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "httpbin large response (capped read)",
+    "schedule": "*/10 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://httpbin.org/bytes/102400",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "httpbin server error (fails with 503)",
+    "schedule": "*/2 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://httpbin.org/status/503",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "httpbin slow endpoint (10s; times out if WEBHOOK_TIMEOUT < 10s)",
+    "schedule": "*/2 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://httpbin.org/delay/10",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "Unknown host (fails with DNS error)",
+    "schedule": "*/5 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://scheduler-test.invalid/hook",
       "method": "POST",
       "headers": {
         "Content-Type": "application/json"
       },
-      "body": "{\"metric\":\"scheduler.heartbeat\",\"value\":1}"
+      "body": "{}"
     }
   }
 ]

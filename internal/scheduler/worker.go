@@ -1,6 +1,8 @@
 package scheduler
 
 import (
+	"context"
+	"fmt"
 	"log"
 	"time"
 
@@ -65,26 +67,35 @@ func (s *Scheduler) execute(w int, r run) {
 	debugf("scheduler: worker %d started job %s (%s), waited %s in queue",
 		w, j.ID, j.Name, start.Sub(r.queuedAt).Round(time.Millisecond))
 
+	// Handlers log their own outcome; err is kept for run history (SCRUM-11).
+	var err error
+
 	// Deferred in reverse order of running: recover, then log, then release.
 	defer s.inFlight.Delete(j.ID)
 	defer func() {
-		debugf("scheduler: worker %d finished job %s in %s",
-			w, j.ID, time.Since(start).Round(time.Millisecond))
+		result := "ok"
+		if err != nil {
+			result = "failed"
+		}
+		debugf("scheduler: worker %d finished job %s in %s (%s)",
+			w, j.ID, time.Since(start).Round(time.Millisecond), result)
 	}()
 	defer func() {
 		if p := recover(); p != nil {
 			log.Printf("scheduler: worker %d: job %s panicked: %v", w, j.ID, p)
+			err = fmt.Errorf("panic: %v", p)
 		}
 	}()
-	dispatch(j)
+	err = s.dispatch(s.runCtx, j)
 }
 
 // dispatch passes the job to the handler for its task type (see handler.go).
-func dispatch(j *job.Job) {
+func (s *Scheduler) dispatch(ctx context.Context, j *job.Job) error {
 	switch t := j.Task.(type) {
 	case *task.Webhook:
-		handleWebhook(j, t)
+		return s.handleWebhook(ctx, j, t)
 	default:
 		log.Printf("scheduler: job %s has no handler for task type %q", j.ID, j.Task.Type())
+		return fmt.Errorf("no handler for task type %q", j.Task.Type())
 	}
 }

@@ -23,6 +23,7 @@ make run                # app on http://localhost:8080, API docs at /swagger
 | [Setup](docs/setup.md) | Configuration, local Postgres, migrations, running, building, Swagger, debug build |
 | [Schedules](docs/schedules.md) | Cron syntax, time zones, daylight saving time |
 | [Worker pool](docs/worker-pool.md) | How due jobs are queued and executed, `WORKERS`, logs |
+| [Webhooks](docs/webhooks.md) | The request a webhook job sends, timeout, outcomes, trying it with the seed jobs |
 | [CHANGELOG](CHANGELOG.md) | Every change and rename |
 
 ## Project structure
@@ -43,8 +44,8 @@ internal/
     http/                   # /jobs routes: <type>_handler.go + <type>_dto.go per task type, helpers.go
   scheduler/                # pool of active jobs registered with cron (scheduler.go),
                             # worker pool that executes due jobs (worker.go),
-                            # one handler per task type (handler.go)
+                            # one handler per task type, e.g. sending webhooks (handler.go)
   platform/
-    postgres/               # connection pool, migrations/ (goose), seed data
+    postgres/               # connection pool, migrations/ (goose), seeds/ (example jobs)
     http/                   # health check and Swagger UI routes
 ```
