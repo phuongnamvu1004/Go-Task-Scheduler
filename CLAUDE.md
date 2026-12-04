@@ -53,7 +53,8 @@ ticketed yet.
 - `internal/scheduler/` – in-memory pool of active jobs registered with robfig/cron (`scheduler.go`);
   `worker.go`: `fire` queues due runs on a buffered channel, `WORKERS` goroutines run them via
   `dispatch` (by task type); `handler.go` has one `handle<Type>` per task type (webhooks use the
-  shared `s.httpClient`, `WEBHOOK_TIMEOUT`); `debug.go` / `debug_off.go` build-tag pair
+  shared `s.httpClient`, `WEBHOOK_TIMEOUT`); `ssrf.go`: dialer `Control` that refuses internal IPs
+  unless `WEBHOOK_ALLOW_PRIVATE=true`; `debug.go` / `debug_off.go` build-tag pair
 - `internal/platform/` – shared setup with no business logic (`postgres/` pool + goose `migrations/`,
   `http/` health + Swagger UI)
 - `internal/app/app.go` – the only place that wires packages together and starts/stops them
@@ -101,8 +102,8 @@ Order agreed with the user (Jira keys in brackets):
 1. ~~goose migrations + Makefile [SCRUM-1]~~ (done)
 2. ~~Per-job time zone: `timezone` column, `Job.CronSpec()` adds the `CRON_TZ=` prefix [SCRUM-2]~~ (done)
 3. Execution: worker pool, webhook requests with timeouts, SSRF guard, graceful shutdown [SCRUM-5,
-   subtasks SCRUM-6..9]. SCRUM-6 (worker pool) done; SCRUM-7 (send webhooks) in progress. The SSRF
-   guard hooks into the transport's dialer in `newHTTPClient`; shutdown cancels runs via `s.cancelRuns`.
+   subtasks SCRUM-6..9]. SCRUM-6 (worker pool) and SCRUM-7 (send webhooks) done; SCRUM-8 (SSRF
+   guard) in progress. Shutdown (SCRUM-9) cancels runs via `s.cancelRuns`.
 4. Single API token auth (`SCHEDULER_API_TOKEN`, required unless `AUTH_DISABLED=true`) [SCRUM-10]
 5. Run history in its own feature (`internal/run/`) [SCRUM-11, subtasks SCRUM-12..13]
 6. UI (later, not ticketed)

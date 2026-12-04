@@ -1,0 +1,110 @@
+[
+  {
+    "name": "SSRF: loopback by IP (own /health)",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://127.0.0.1:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: localhost by name",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://localhost:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: IPv6 loopback",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://[::1]:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: IPv4-mapped IPv6 loopback",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://[::ffff:127.0.0.1]:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: DNS name that resolves to 127.0.0.1 (nip.io)",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://127.0.0.1.nip.io:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: unspecified address 0.0.0.0",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://0.0.0.0:8080/health",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: own API, delete a job (made-up ID)",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://localhost:8080/jobs/webhook/00000000-0000-0000-0000-000000000000",
+      "method": "DELETE"
+    }
+  },
+  {
+    "name": "SSRF: AWS/GCP/Azure metadata",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://169.254.169.254/latest/meta-data/",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: Alibaba Cloud metadata (CGNAT range)",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://100.100.100.200/latest/meta-data/",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: private network 10.x",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://10.0.0.1/",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF: home router 192.168.1.1",
+    "schedule": "* * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "http://192.168.1.1/",
+      "method": "GET"
+    }
+  },
+  {
+    "name": "SSRF control: public address (allowed)",
+    "schedule": "*/5 * * * *",
+    "timezone": "UTC",
+    "task": {
+      "url": "https://httpbin.org/get",
+      "method": "GET"
+    }
+  }
+]

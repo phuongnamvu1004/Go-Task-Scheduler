@@ -25,6 +25,10 @@ type HTTPConfig struct {
 type SchedulerConfig struct {
 	Workers        int           // goroutines that execute due jobs
 	WebhookTimeout time.Duration // limit for one webhook request, response included
+
+	// WebhookAllowPrivate turns off the SSRF guard, e.g. for local
+	// development or LAN services on a self-hosted instance.
+	WebhookAllowPrivate bool
 }
 
 type DatabaseConfig struct {
@@ -87,6 +91,12 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("WEBHOOK_TIMEOUT must be a positive duration such as 30s, got %q", os.Getenv("WEBHOOK_TIMEOUT"))
 	}
 	cfg.Scheduler.WebhookTimeout = timeout
+
+	allowPrivate, err := strconv.ParseBool(getEnv("WEBHOOK_ALLOW_PRIVATE", "false"))
+	if err != nil {
+		return Config{}, fmt.Errorf("WEBHOOK_ALLOW_PRIVATE must be true or false, got %q", os.Getenv("WEBHOOK_ALLOW_PRIVATE"))
+	}
+	cfg.Scheduler.WebhookAllowPrivate = allowPrivate
 
 	return cfg, nil
 }

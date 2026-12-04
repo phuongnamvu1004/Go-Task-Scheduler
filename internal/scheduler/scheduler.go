@@ -76,9 +76,12 @@ func New(repo job.Repository, cfg config.SchedulerConfig) *Scheduler {
 		pool:       make(map[string]*entry),
 		runs:       make(chan run, runQueueSize),
 		workers:    cfg.Workers,
-		httpClient: newHTTPClient(cfg.WebhookTimeout),
+		httpClient: newHTTPClient(cfg.WebhookTimeout, cfg.WebhookAllowPrivate),
 		runCtx:     runCtx,
 		cancelRuns: cancelRuns,
+	}
+	if cfg.WebhookAllowPrivate {
+		log.Printf("scheduler: WARNING: WEBHOOK_ALLOW_PRIVATE=true, webhooks can reach loopback, private and internal addresses")
 	}
 	s.initDebug()
 	return s

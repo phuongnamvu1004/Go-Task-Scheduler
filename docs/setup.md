@@ -12,18 +12,19 @@ cp .env.example .env
 # then edit .env with your Postgres credentials
 ```
 
-| Variable          | Default             | Description                                                                       |
-|-------------------|---------------------|-----------------------------------------------------------------------------------|
-| `PORT`            | `8080`              | HTTP listening port                                                               |
-| `DB_HOST`         | `localhost`         | Postgres host                                                                     |
-| `DB_PORT`         | `5432`              | Postgres port                                                                     |
-| `DB_USER`         | —                   | Postgres user (required)                                                          |
-| `DB_PASSWORD`     | —                   | Postgres password                                                                 |
-| `DB_NAME`         | —                   | Postgres database (required)                                                      |
-| `DB_SCHEMA`       | `go_task_scheduler` | Schema used by the app (created on startup if missing)                            |
-| `DB_SSLMODE`      | `disable`           | Postgres SSL mode                                                                 |
-| `WORKERS`         | `4`                 | Workers that execute due jobs in parallel (see [worker-pool.md](worker-pool.md))  |
-| `WEBHOOK_TIMEOUT` | `30s`               | Limit for one webhook request, response included (see [webhooks.md](webhooks.md)) |
+| Variable                | Default             | Description                                                                                                                       |
+|-------------------------|---------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `PORT`                  | `8080`              | HTTP listening port                                                                                                               |
+| `DB_HOST`               | `localhost`         | Postgres host                                                                                                                     |
+| `DB_PORT`               | `5432`              | Postgres port                                                                                                                     |
+| `DB_USER`               | —                   | Postgres user (required)                                                                                                          |
+| `DB_PASSWORD`           | —                   | Postgres password                                                                                                                 |
+| `DB_NAME`               | —                   | Postgres database (required)                                                                                                      |
+| `DB_SCHEMA`             | `go_task_scheduler` | Schema used by the app (created on startup if missing)                                                                            |
+| `DB_SSLMODE`            | `disable`           | Postgres SSL mode                                                                                                                 |
+| `WORKERS`               | `4`                 | Workers that execute due jobs in parallel (see [worker-pool.md](worker-pool.md))                                                  |
+| `WEBHOOK_TIMEOUT`       | `30s`               | Limit for one webhook request, response included (see [webhooks.md](webhooks.md))                                                 |
+| `WEBHOOK_ALLOW_PRIVATE` | `false`             | `true` lets webhooks reach loopback, private and internal addresses (see [webhooks.md](webhooks.md#blocked-addresses-ssrf-guard)) |
 
 ## Make targets
 
