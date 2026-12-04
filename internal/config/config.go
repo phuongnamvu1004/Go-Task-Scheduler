@@ -23,7 +23,8 @@ type HTTPConfig struct {
 }
 
 type SchedulerConfig struct {
-	Workers int // goroutines that execute due jobs
+	Workers        int           // goroutines that execute due jobs
+	WebhookTimeout time.Duration // limit for one webhook request, response included
 }
 
 type DatabaseConfig struct {
@@ -80,6 +81,12 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("WORKERS must be a positive integer, got %q", os.Getenv("WORKERS"))
 	}
 	cfg.Scheduler.Workers = workers
+
+	timeout, err := time.ParseDuration(getEnv("WEBHOOK_TIMEOUT", "30s"))
+	if err != nil || timeout <= 0 {
+		return Config{}, fmt.Errorf("WEBHOOK_TIMEOUT must be a positive duration such as 30s, got %q", os.Getenv("WEBHOOK_TIMEOUT"))
+	}
+	cfg.Scheduler.WebhookTimeout = timeout
 
 	return cfg, nil
 }

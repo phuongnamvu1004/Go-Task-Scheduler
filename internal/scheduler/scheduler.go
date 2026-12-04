@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"sync"
 	"time"
 
 	"github.com/robfig/cron/v3"
 
+	"github.com/phuongnamvu1004/Go-Task-Scheduler/internal/config"
 	"github.com/phuongnamvu1004/Go-Task-Scheduler/internal/job"
 )
 
@@ -33,6 +35,14 @@ type Scheduler struct {
 	wg       sync.WaitGroup // running workers
 	inFlight sync.Map       // IDs of jobs queued or running; used from cron and worker goroutines
 
+	httpClient *http.Client // shared by all webhook runs (it pools connections)
+
+	// runCtx is the parent context of every run; cancelRuns aborts the
+	// requests still in progress. Stored on the struct because runs outlive
+	// any single call.
+	runCtx     context.Context
+	cancelRuns context.CancelFunc
+
 	// Pause/pending state for -tags debug builds; empty otherwise. See debug.go.
 	debugState
 }
@@ -50,8 +60,9 @@ type change struct {
 
 var _ job.ChangeListener = (*Scheduler)(nil)
 
-func New(repo job.Repository, workers int) *Scheduler {
+func New(repo job.Repository, cfg config.SchedulerConfig) *Scheduler {
 	logger := cron.PrintfLogger(log.Default())
+	runCtx, cancelRuns := context.WithCancel(context.Background())
 	s := &Scheduler{
 		repo:    repo,
 		changes: make(chan change, changeBuffer),
@@ -62,9 +73,12 @@ func New(repo job.Repository, workers int) *Scheduler {
 			// not cron.SkipIfStillRunning.
 			cron.WithChain(cron.Recover(logger)),
 		),
-		pool:    make(map[string]*entry),
-		runs:    make(chan run, runQueueSize),
-		workers: workers,
+		pool:       make(map[string]*entry),
+		runs:       make(chan run, runQueueSize),
+		workers:    cfg.Workers,
+		httpClient: newHTTPClient(cfg.WebhookTimeout),
+		runCtx:     runCtx,
+		cancelRuns: cancelRuns,
 	}
 	s.initDebug()
 	return s
@@ -96,6 +110,9 @@ func (s *Scheduler) Run(ctx context.Context) {
 	defer func() {
 		<-s.cron.Stop().Done() // no more fire calls after this
 		s.stopWorkers()
+		// Nothing is running by now. Graceful shutdown (SCRUM-9) will cancel
+		// earlier, once the shutdown timeout is up.
+		s.cancelRuns()
 	}()
 	for {
 		select {

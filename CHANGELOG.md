@@ -3,6 +3,35 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-03
+
+> **Status: verified with temporary tests (deleted) against local `httptest` servers; seed endpoints
+> checked once with curl. Not yet run against the app.**
+
+### Added
+
+- **Webhook jobs send their request** (SCRUM-7). `handleWebhook` builds the request from the job's
+  `task` (method, URL, headers, body) and sends it with one shared `http.Client`.
+  - `WEBHOOK_TIMEOUT` (default `30s`, Go duration) limits the whole request, response included.
+  - `User-Agent: Go-Task-Scheduler` unless the job sets one; a `Host` header sets the request host.
+    Redirects are followed (up to 10). No `Content-Type` is added.
+  - 2xx is a successful run; any other status, a timeout or a network error is a failed run. Every
+    run logs its outcome with status code and duration (always, not only in debug builds). No retries.
+  - The response body is read up to 64 KiB and discarded, so connections can be reused.
+  - Runs get a context from the scheduler (`runCtx`), cancelled when `Run` returns; SCRUM-9 will
+    cancel it on the shutdown timeout.
+- `docs/webhooks.md`: request format, timeout, outcomes, how to load the seed jobs.
+
+### Changed
+
+- Seed jobs (`internal/platform/postgres/seeds/webhook_jobs.json`) now call real public test services
+  (httpbin.org, postman-echo.com, jsonplaceholder.typicode.com) instead of `example.com` URLs, one per
+  outcome: 2xx for each method, redirects, a large response, `503`, a slow endpoint, an unknown host.
+- Handlers return an `error` and take a context; `dispatch` and `handleWebhook` are `Scheduler`
+  methods. The debug "finished" line says `(ok)` or `(failed)`.
+- `scheduler.New` takes `config.SchedulerConfig` instead of the worker count.
+- The per-run `fired: webhook …` log line is replaced by the outcome line.
+
 ## 2026-11-15
 
 > **Status: verified with a temporary test (deleted), not yet run against the app.**

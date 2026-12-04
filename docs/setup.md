@@ -12,31 +12,32 @@ cp .env.example .env
 # then edit .env with your Postgres credentials
 ```
 
-| Variable      | Default             | Description                                            |
-|---------------|---------------------|--------------------------------------------------------|
-| `PORT`        | `8080`              | HTTP listening port                                    |
-| `DB_HOST`     | `localhost`         | Postgres host                                          |
-| `DB_PORT`     | `5432`              | Postgres port                                          |
-| `DB_USER`     | —                   | Postgres user (required)                               |
-| `DB_PASSWORD` | —                   | Postgres password                                      |
-| `DB_NAME`     | —                   | Postgres database (required)                           |
-| `DB_SCHEMA`   | `go_task_scheduler` | Schema used by the app (created on startup if missing) |
-| `DB_SSLMODE`  | `disable`           | Postgres SSL mode                                      |
-| `WORKERS`     | `4`                 | Workers that execute due jobs in parallel (see [worker-pool.md](worker-pool.md)) |
+| Variable          | Default             | Description                                                                       |
+|-------------------|---------------------|-----------------------------------------------------------------------------------|
+| `PORT`            | `8080`              | HTTP listening port                                                               |
+| `DB_HOST`         | `localhost`         | Postgres host                                                                     |
+| `DB_PORT`         | `5432`              | Postgres port                                                                     |
+| `DB_USER`         | —                   | Postgres user (required)                                                          |
+| `DB_PASSWORD`     | —                   | Postgres password                                                                 |
+| `DB_NAME`         | —                   | Postgres database (required)                                                      |
+| `DB_SCHEMA`       | `go_task_scheduler` | Schema used by the app (created on startup if missing)                            |
+| `DB_SSLMODE`      | `disable`           | Postgres SSL mode                                                                 |
+| `WORKERS`         | `4`                 | Workers that execute due jobs in parallel (see [worker-pool.md](worker-pool.md))  |
+| `WEBHOOK_TIMEOUT` | `30s`               | Limit for one webhook request, response included (see [webhooks.md](webhooks.md)) |
 
 ## Make targets
 
 Common tasks are in the `Makefile`; `make` lists them:
 
-| Target | Does |
-|---|---|
-| `make run` / `make run-debug` | Run the app (debug adds `/debug/scheduler/*` and run logs) |
-| `make check` | Build and vet, with and without the `debug` tag |
-| `make swag` | Regenerate the Swagger docs |
-| `make db-up` / `make db-down` | Start / stop local Postgres |
-| `make migrate-create name=...` | Create the next migration file |
-| `make migrate-up` / `make migrate-status` | Apply pending migrations / show which are applied |
-| `make migrate-down` | Undo the latest migration (prints a warning, 5s to cancel) |
+| Target                                    | Does                                                       |
+|-------------------------------------------|------------------------------------------------------------|
+| `make run` / `make run-debug`             | Run the app (debug adds `/debug/scheduler/*` and run logs) |
+| `make check`                              | Build and vet, with and without the `debug` tag            |
+| `make swag`                               | Regenerate the Swagger docs                                |
+| `make db-up` / `make db-down`             | Start / stop local Postgres                                |
+| `make migrate-create name=...`            | Create the next migration file                             |
+| `make migrate-up` / `make migrate-status` | Apply pending migrations / show which are applied          |
+| `make migrate-down`                       | Undo the latest migration (prints a warning, 5s to cancel) |
 
 The `migrate-*` targets read the same `DB_*` settings from `.env` as the app.
 
@@ -112,12 +113,12 @@ regenerate it with `make swag`.
 Scheduler debug tools are compiled in only with the `debug` build tag (`make run-debug`, or
 `go run -tags debug ./cmd/scheduler`); normal builds don't contain them.
 
-| Endpoint | What it does |
-|---|---|
-| `POST /debug/scheduler/pause` | Stop applying job changes; new changes are parked in a pending list |
-| `GET /debug/scheduler/pending` | Parked changes, in arrival order |
-| `GET /debug/scheduler/pool` | Jobs currently in the scheduler pool, with their cron entry ID and next run time |
-| `POST /debug/scheduler/resume` | Apply the parked changes in order and stop pausing |
+| Endpoint                       | What it does                                                                     |
+|--------------------------------|----------------------------------------------------------------------------------|
+| `POST /debug/scheduler/pause`  | Stop applying job changes; new changes are parked in a pending list              |
+| `GET /debug/scheduler/pending` | Parked changes, in arrival order                                                 |
+| `GET /debug/scheduler/pool`    | Jobs currently in the scheduler pool, with their cron entry ID and next run time |
+| `POST /debug/scheduler/resume` | Apply the parked changes in order and stop pausing                               |
 
 Debug builds also log every job run: which worker took it, how long it waited in the queue, and how
 long it took. Normal builds log only skipped runs and panics.

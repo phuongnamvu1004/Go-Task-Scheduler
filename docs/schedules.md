@@ -8,11 +8,11 @@ or `America/New_York`; leave it out (or send `""` in a PATCH) for **UTC**.
 { "name": "Morning report", "schedule": "0 9 * * 1-5", "timezone": "Europe/Berlin", "task": { ... } }
 ```
 
-| Schedule | Runs |
-| --- | --- |
-| `*/5 * * * *` | every 5 minutes |
-| `0 9 * * 1-5` | 09:00 in the job's time zone on weekdays |
-| `@every 30s` | every 30 seconds |
+| Schedule             | Runs                                          |
+|----------------------|-----------------------------------------------|
+| `*/5 * * * *`        | every 5 minutes                               |
+| `0 9 * * 1-5`        | 09:00 in the job's time zone on weekdays      |
+| `@every 30s`         | every 30 seconds                              |
 | `@daily` / `@hourly` | midnight in the job's time zone / on the hour |
 
 ## Daylight saving time
@@ -33,4 +33,3 @@ Use `UTC`, or times outside 02:00–03:00, to avoid both.
 - A run is skipped if the previous run of the same job is still queued or running (see
   [worker-pool.md](worker-pool.md)).
 - Runs missed while the app was down are not caught up.
-- Jobs currently only log when they fire; webhook requests come later.
